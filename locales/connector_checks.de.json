@@ -1,0 +1,12 @@
+{
+  "settings": {
+    "interval_seconds": {
+      "label": "Prüfintervall (Sekunden)",
+      "help": "Wie oft ein Ziel geprüft wird, solange ein Dashboard es anzeigt (10-3600)."
+    },
+    "max_parallel": {
+      "label": "Parallele Prüfungen je Instanz",
+      "help": "Wie viele Ziele eine Core-Instanz gleichzeitig prüft (1-50)."
+    }
+  }
+}

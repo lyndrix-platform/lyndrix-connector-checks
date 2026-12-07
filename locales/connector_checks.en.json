@@ -1,0 +1,12 @@
+{
+  "settings": {
+    "interval_seconds": {
+      "label": "Check interval (seconds)",
+      "help": "How often a target is checked while a dashboard shows it (10-3600)."
+    },
+    "max_parallel": {
+      "label": "Parallel checks per instance",
+      "help": "How many targets one core instance checks at the same time (1-50)."
+    }
+  }
+}

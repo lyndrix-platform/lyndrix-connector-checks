@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import functools
 import re
 import ssl
 import time
@@ -44,11 +45,15 @@ class _Failure(Exception):
         self.detail = detail
 
 
+@functools.cache
 def _tls_context(verify: bool) -> ssl.SSLContext:
-    context = ssl.create_default_context()
-    if not verify:
-        context.check_hostname = False
-        context.verify_mode = ssl.CERT_NONE
+    """One context per mode, built once: loading the system trust store is disk work that must not happen on
+    every check. Without verification there is nothing to load."""
+    if verify:
+        return ssl.create_default_context()
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+    context.check_hostname = False
+    context.verify_mode = ssl.CERT_NONE
     return context
 
 
@@ -62,10 +67,11 @@ def _request_bytes(parts, host_header: str) -> bytes:
 
 async def _status_of(address: str, port: int, parts, verify_tls: bool) -> int:
     https = parts.scheme == "https"
+    context = await asyncio.to_thread(_tls_context, verify_tls) if https else None  # first call reads the trust store
     reader, writer = await asyncio.open_connection(
         address,
         port,
-        ssl=_tls_context(verify_tls) if https else None,
+        ssl=context,
         server_hostname=parts.hostname if https else None,
         limit=limits.MAX_STATUS_LINE,
     )

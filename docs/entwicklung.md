@@ -47,16 +47,17 @@ Läuft die Suite mit einem Core-Checkout im Pfad (`PYTHONPATH=<core>/app`, dazu 
 
 ## Was nicht geprüft ist
 
-Alles oben lief gegen lokale Gegenstellen und die Prüf-Suite, **nicht** in einem laufenden Core und nicht gegen echte
-Dienste oder ein echtes DNS.
+Die Tests laufen gegen lokale Gegenstellen und die Prüf-Suite. Zusätzlich lief der Konnektor in einem echten Core 1.13
+mit MariaDB (eine Instanz und zwei Instanzen hinter einem Verteiler) gegen Dienste der Testumgebung – nicht gegen
+Dienste im Internet.
 
 | Was | Stand |
 |---|---|
-| `ModuleContext`: `subscribe`, `emit(cluster=True)`, `aget_all_settings`, `register_routes`, `create_task` | Core-Quelltext 1.13 gelesen, Verhalten des Platzhalters an das des Cores angelehnt; nicht in einem laufenden Core ausprobiert |
+| `ModuleContext`: `subscribe`, `emit(cluster=True)`, `aget_all_settings`, `register_routes`, `create_task` | in einem laufenden Core 1.13 bestätigt |
 | Manifest (`kind="connector"`, `custom_permissions`, `roles`, `placement`) | Aufbau wie im Home-Assistant-Konnektor; gegen das echte `ModuleManifest` nur prüfbar, wenn ein Core im Pfad liegt (Test wird sonst übersprungen) |
-| Rechtsprüfung `identity.allows("plugin:<id>:targets.manage")` | wie im Home-Assistant-Konnektor; Namensform und Rollenzuordnung (`INT_ADMIN`) nicht in einem Core bestätigt |
+| Rechtsprüfung `identity.allows("plugin:<id>:targets.manage")` | in einem laufenden Core bestätigt (403 ohne das Recht, auch mit `api:write`) |
 | Einstellungen in der Core-Oberfläche, Locale-Dateien | Die Beschriftungen im Manifest sind Englisch; ob und wie der Core `locales/connector_checks.*` für das Einstellungsfenster verwendet, ist ungeprüft |
-| Zusammenspiel mehrerer echter Instanzen und das Cluster-Ereignis | im Prozess mit zwei Verbindungen auf eine Datenbank simuliert (SQLite, nicht MariaDB) |
-| MariaDB (Tabelle, `READ COMMITTED`, Wiederholung bei 1020/1205/1213) | Code wie im Home-Assistant-Konnektor, hier nur gegen SQLite gelaufen |
-| Namensauflösung des Systems (`getaddrinfo`), IPv6 | nur über den Test-Resolver; echtes DNS und IPv6-Ziele nicht ausprobiert |
+| Zusammenspiel mehrerer echter Instanzen und das Cluster-Ereignis | mit zwei echten Instanzen bestätigt (Ziel von A erscheint nach unter einer Sekunde auf B) |
+| MariaDB (Tabelle, `READ COMMITTED`, Wiederholung bei 1020/1205/1213) | Tabelle und Lesen/Schreiben in einem echten Core mit MariaDB gelaufen; die Wiederholung bei 1020/1205/1213 wurde dabei nicht gezielt ausgelöst |
+| Namensauflösung des Systems (`getaddrinfo`), IPv6 | Namen im Netz der Testumgebung aufgelöst (auch ein Name, den es nicht gibt); IPv6-Ziele nicht ausprobiert |
 | Verhalten gegen echte Server (Keep-Alive, HTTP/2-only, Server, die ohne Antwort schließen) | nur gegen nachgebaute lokale Server |

@@ -8,10 +8,10 @@ keine eigene Oberfläche, keine Zugangsdaten und genau einen Zugang `default`.
 | | |
 |---|---|
 | Plugin-ID | `lyndrix.connector.checks` (Konnektor-Name `checks`, Entities in Dashboards: `checks/binary_sensor.proxy`) |
-| Version | 0.1.0 (Entwicklungsstand, siehe [Stand und Grenzen](#stand-und-grenzen)) |
+| Version | 0.1.0 (siehe [Stand und Grenzen](#stand-und-grenzen)) |
 | API | `/api/plugins/lyndrix.connector.checks/targets…` |
 | Core | ab 1.13.0 (Plugin-API 1.15), Platzierung `any` |
-| Abhängigkeit | Extended Dashboards `>=0.1.0` (der Core lädt das Plugin erst, wenn der Host aktiv ist), sonst keine |
+| Abhängigkeit | Extended Dashboards `>=0.2.0` (der Core lädt das Plugin erst, wenn der Host aktiv ist), sonst keine |
 
 ## Was er kann
 
@@ -47,9 +47,15 @@ Die Details stehen in `docs/`:
 
 ## Stand und Grenzen
 
-Getestet ist alles gegen lokale Gegenstellen (Server auf `127.0.0.1`, ein Test-Resolver) und gegen die Prüf-Suite des
-Hosts, **nicht** in einem laufenden Core, nicht gegen MariaDB und nicht gegen ein echtes DNS. Was im Einzelnen auf
-Annahmen beruht, steht in [Entwicklung](docs/entwicklung.md#was-nicht-geprüft-ist).
+- **Geprüft:** die automatischen Tests gegen lokale Gegenstellen (Server auf `127.0.0.1`, ein Test-Resolver) und die
+  Prüf-Suite des Hosts; in einem echten Lyndrix-Core 1.13 mit MariaDB, mit einer Instanz und mit zwei Instanzen
+  hinter einem Verteiler: Routen und Rechte, Stream, Prüfen nur auf Bedarf, Wechsel erreichbar/nicht erreichbar,
+  Ziele über beide Instanzen, nichts von Adresse oder Antwort in Stream, Antworten oder Log.
+- **Nicht geprüft:** Ziele mit TLS und eigener Zertifizierungsstelle am echten Core, IPv6-Ziele, die Obergrenze von
+  200 Zielen am echten Core. Was im Einzelnen auf Annahmen beruht, steht in
+  [Entwicklung](docs/entwicklung.md#was-nicht-geprüft-ist).
+- **Gut zu wissen:** Jede Core-Instanz mit offenem Dashboard prüft für sich – ein Ziel bekommt also je Instanz eine
+  Anfrage pro Intervall, nicht je Betrachter.
 
 ## Lizenz
 
